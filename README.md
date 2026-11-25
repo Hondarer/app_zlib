@@ -19,12 +19,12 @@ OS の同名ライブラリと同じプロセスで関数解決が混ざるこ�
 zlib 1.4 の圧縮・展開、チェックサム、gzip ファイル API を取り込みます。  
 `contrib/minizip` と公式サンプル コマンドは取り込みません。
 
+Table: 環境別の zlib 共有ライブラリとリンク指定
+
 | 環境 | 共有ライブラリ | リンク指定 |
 |---|---|---|
 | Linux/GCC | `prod/lib/libzlib_app.so` | `LIBS += zlib_app` |
 | Windows/MSVC | `prod/lib/libzlib_app.dll` と import library `libzlib_app.lib` | `LIBS += zlib_app` |
-
-Table: 環境別の zlib 共有ライブラリとリンク指定
 
 静的な実ライブラリは生成しません。  
 OS にインストールされた `libz` や `zlib1.dll` の置き換えは行いません。  
@@ -88,6 +88,8 @@ Windows ではモック本体と利用側の `ZLIB_DLL` を未定義にします
 
 ### マクロと OS 差
 
+Table: zlib マクロ呼び出しとモック対象関数の対応一覧
+
 | 呼び出し | モック対象 |
 |---|---|
 | `zlib_app_deflateInit`、`zlib_app_deflateInit2` | `zlib_app_deflateInit_`、`zlib_app_deflateInit2_` |
@@ -95,8 +97,6 @@ Windows ではモック本体と利用側の `ZLIB_DLL` を未定義にします
 | `zlib_app_zlib_version` | `zlib_app_zlibVersion`。オブジェクト形式の呼び出しマクロ |
 | `zlib_app_gzprintf` | `zlib_app_gzvprintf` (書式文字列と `va_list`) |
 | `zlib_app_gzgetc` | 実関数 `zlib_app_gzgetc`。モック ヘッダー内で同名マクロを解除 |
-
-Table: zlib マクロ呼び出しとモック対象関数の対応一覧
 
 テスト対象ソースが通常の `<zlib.h>` でコンパイルされた場合、`zlib_app_gzgetc` マクロは公開構造体を直接読み書きすることがあります。  
 関数モックだけでその処理全体を差し替えることはできません。  
