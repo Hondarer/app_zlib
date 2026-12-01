@@ -57,12 +57,18 @@ TEST_F(mockZlibTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     // Pre-Assert
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
                                             StrEq("namespace_test_direct_call"), nullptr, Z_NO_FLUSH))
-        .WillOnce(Return(Z_OK)); // [Pre-Assert確認_正常系] - C 呼び出し元のファイル、行、関数名を受け取る。
+        .WillOnce(Return(
+            Z_OK)); // [Pre-Assert確認_正常系] - C 呼び出し元のファイル名、行番号、関数名 "namespace_test_direct_call"、nullptr、Z_NO_FLUSH を指定して zlib_app_deflate() が 1 回呼び出されること。
+                    // [Pre-Assert手順] - zlib_app_deflate() から Z_OK を返す。
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
                                             StrEq("namespace_test_cpp_direct_call"), nullptr, Z_NO_FLUSH))
-        .WillOnce(Return(Z_OK)); // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル、行、関数名を受け取る。
+        .WillOnce(Return(
+            Z_OK)); // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、nullptr、Z_NO_FLUSH を指定して zlib_app_deflate() が 1 回呼び出されること。
+                    // [Pre-Assert手順] - zlib_app_deflate() から Z_OK を返す。
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq("<unknown>"), 0, StrEq("<unknown>"), nullptr, Z_NO_FLUSH))
-        .WillOnce(Return(Z_STREAM_ERROR)); // [Pre-Assert確認_正常系] - 関数ポインター経由では呼び出し元が不明値になる。
+        .WillOnce(Return(
+            Z_STREAM_ERROR)); // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、nullptr、Z_NO_FLUSH を指定して zlib_app_deflate() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
+                              // [Pre-Assert手順] - zlib_app_deflate() から Z_STREAM_ERROR を返す。
 
     // Act
     const int direct_result = namespace_test_direct_call(nullptr);
@@ -74,6 +80,7 @@ TEST_F(mockZlibTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     EXPECT_EQ(Z_OK, cpp_direct_result);        // [確認_正常系] - C++ 直接呼び出しの mock 戻り値を受け取る。
     EXPECT_EQ(Z_STREAM_ERROR, pointer_result); // [確認_正常系] - 関数ポインター呼び出しの mock 戻り値を受け取る。
 }
+// [サブ手順参照 名前=mockZlibTest.TearDown]
 
 // モック生成後も未指定の呼び出しが zlib の処理へ委譲されることの確認
 TEST_F(mockZlibTest, delegates_unspecified_calls)
@@ -282,8 +289,11 @@ TEST_F(mockZlibTest, preserves_variadic_caller_information)
     EXPECT_CALL(mock, zlib_app_gzvprintf(::testing::StrEq(namespace_test_caller_file()), namespace_test_variadic_line(),
                                          ::testing::StrEq("namespace_test_variadic_call"), nullptr,
                                          ::testing::StrEq("%s"), ::testing::_))
-        .WillOnce(::testing::Return(17)); // [Pre-Assert確認_正常系] - 可変長引数の入口が呼び出し元を維持すること。
+        .WillOnce(::testing::Return(
+            17)); // [Pre-Assert確認_正常系] - 呼び出し元のファイル名、行番号、関数名 "namespace_test_variadic_call"、nullptr、"%s" と等しい文字列を指定して zlib_app_gzvprintf() が 1 回呼び出されること。(可変長引数の入口が呼び出し元の情報を維持することの確認)
+                  // [Pre-Assert手順] - zlib_app_gzvprintf() から 17 を返す。
 
     // Act / Assert
     EXPECT_EQ(17, namespace_test_variadic_call()); // [確認_正常系] - 設定した戻り値を返すこと。
 }
+// [サブ手順参照 名前=mockZlibTest.TearDown]
