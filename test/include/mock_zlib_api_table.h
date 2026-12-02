@@ -8,6 +8,8 @@
     #error MOCK_ZLIB_VOID must be defined
 #endif
 
+/* API 表は 1 行に 1 つの API を並べる表のため、clang-format の折り返しの対象から外す。 */
+/* clang-format off */
 MOCK_ZLIB_RET(const char *, zlibVersion, zlib_app_zlibVersion, (), (), (const char *caller_file, int caller_line, const char *caller_function), (caller_file, caller_line, caller_function), (_, _, _))
 MOCK_ZLIB_RET(int, deflate, zlib_app_deflate, (z_streamp strm, int flush), (strm, flush), (const char *caller_file, int caller_line, const char *caller_function, z_streamp strm, int flush), (caller_file, caller_line, caller_function, strm, flush), (_, _, _, _, _))
 MOCK_ZLIB_RET(int, deflateEnd, zlib_app_deflateEnd, (z_streamp strm), (strm), (const char *caller_file, int caller_line, const char *caller_function, z_streamp strm), (caller_file, caller_line, caller_function, strm), (_, _, _, _))
@@ -107,3 +109,4 @@ MOCK_ZLIB_RET(int, deflateResetKeep, zlib_app_deflateResetKeep, (z_streamp arg0)
 MOCK_ZLIB_RET(gzFile, gzopen_w, zlib_app_gzopen_w, (const wchar_t *path, const char *mode), (path, mode), (const char *caller_file, int caller_line, const char *caller_function, const wchar_t *path, const char *mode), (caller_file, caller_line, caller_function, path, mode), (_, _, _, _, _))
 #endif
 MOCK_ZLIB_RET(int, gzvprintf, zlib_app_gzvprintf, (gzFile file, const char *format, va_list va), (file, format, va), (const char *caller_file, int caller_line, const char *caller_function, gzFile file, const char *format, va_list va), (caller_file, caller_line, caller_function, file, format, va), (_, _, _, _, _, _))
+/* clang-format on */

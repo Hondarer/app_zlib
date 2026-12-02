@@ -57,8 +57,8 @@ int main(int argc, char *argv[])
         fprintf(stderr, "Restored data does not match\n");
         return 1;
     }
-    ret = printf("zlib %s: %zu -> %lu -> %lu bytes, round trip OK\n", zlib_app_zlibVersion(), sizeof(source), compressed_size,
-                 restored_size);
+    ret = printf("zlib %s: %zu -> %lu -> %lu bytes, round trip OK\n", zlib_app_zlibVersion(), sizeof(source),
+                 compressed_size, restored_size);
     if (ret < 0)
     {
         return 1;

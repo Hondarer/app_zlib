@@ -27,10 +27,10 @@ TEST_F(zlibTest, combine_preserves_64_bit_length)
     // Pre-Assert
 
     // Act
-    const uLong actual = zlib_app_crc32_combine(0x12345678UL, 0x87654321UL,
-                                       length); // [手順] - 通常 API に 32 bit を超える長さを渡す。
-    const uLong expected = zlib_app_crc32_combine64(0x12345678UL, 0x87654321UL,
-                                           length); // [手順] - 同じ長さを 64-bit API に渡す。
+    // [手順] - 通常 API に 32 bit を超える長さを渡す。
+    const uLong actual = zlib_app_crc32_combine(0x12345678UL, 0x87654321UL, length);
+    // [手順] - 同じ長さを 64-bit API に渡す。
+    const uLong expected = zlib_app_crc32_combine64(0x12345678UL, 0x87654321UL, length);
 
     // Assert
     EXPECT_EQ(expected, actual); // [確認_正常系] - 通常 API が長さを切り詰めず 64-bit API と同じ結果を返すこと。
@@ -62,10 +62,11 @@ TEST_F(zlibTest, memory_roundtrip_including_empty_and_binary)
         std::vector<Bytef> restored(source.size() + 1);
         uLongf restored_size = static_cast<uLongf>(restored.size());
 
-        const int compress_ret = zlib_app_compress(compressed.data(), &compressed_size, input,
-                                          input_size); // [手順] - 圧縮対象のメモリを指定して zlib_app_compress() を呼び出す。
-        const int restore_ret = zlib_app_uncompress(restored.data(), &restored_size, compressed.data(),
-                                           compressed_size); // [手順] - 圧縮結果を指定して zlib_app_uncompress() を呼び出す。
+        // [手順] - 圧縮対象のメモリを指定して zlib_app_compress() を呼び出す。
+        const int compress_ret = zlib_app_compress(compressed.data(), &compressed_size, input, input_size);
+        // [手順] - 圧縮結果を指定して zlib_app_uncompress() を呼び出す。
+        const int restore_ret =
+            zlib_app_uncompress(restored.data(), &restored_size, compressed.data(), compressed_size);
 
         ASSERT_EQ(Z_OK, compress_ret); // [確認_正常系 回数=3] - zlib_app_compress() の戻り値が Z_OK であること。
         ASSERT_EQ(Z_OK, restore_ret);  // [確認_正常系 回数=3] - zlib_app_uncompress() の戻り値が Z_OK であること。
@@ -94,16 +95,17 @@ TEST_F(zlibTest, invalid_data_and_short_buffer)
     // Pre-Assert
 
     // Act
-    const int invalid_ret =
-        zlib_app_uncompress(output, &size, invalid, sizeof(invalid)); // [手順] - 不正データを指定して zlib_app_uncompress() を呼び出す。
+    // [手順] - 不正データを指定して zlib_app_uncompress() を呼び出す。
+    const int invalid_ret = zlib_app_uncompress(output, &size, invalid, sizeof(invalid));
 
     // Assert
-    EXPECT_EQ(Z_DATA_ERROR,
-              invalid_ret); // [確認_異常系] - 不正データに対する zlib_app_uncompress() の戻り値が Z_DATA_ERROR であること。
+    EXPECT_EQ(
+        Z_DATA_ERROR,
+        invalid_ret); // [確認_異常系] - 不正データに対する zlib_app_uncompress() の戻り値が Z_DATA_ERROR であること。
 
     // Act_2
-    const int short_ret = zlib_app_compress(output, &short_size, invalid,
-                                   sizeof(invalid)); // [手順] - 出力領域を 1 バイトに制限して zlib_app_compress() を呼び出す。
+    // [手順] - 出力領域を 1 バイトに制限して zlib_app_compress() を呼び出す。
+    const int short_ret = zlib_app_compress(output, &short_size, invalid, sizeof(invalid));
 
     // Assert_2
     EXPECT_EQ(
@@ -121,8 +123,9 @@ TEST_F(zlibTest, checksum_known_vector)
     // Pre-Assert
 
     // Act
-    const uLong crc = zlib_app_crc32(0, source, 9);     // [手順] - "123456789" を指定して zlib_app_crc32() を呼び出す。
-    const uLong adler = zlib_app_adler32(1, source, 9); // [手順] - "123456789" を指定して zlib_app_adler32() を呼び出す。
+    const uLong crc = zlib_app_crc32(0, source, 9); // [手順] - "123456789" を指定して zlib_app_crc32() を呼び出す。
+    // [手順] - "123456789" を指定して zlib_app_adler32() を呼び出す。
+    const uLong adler = zlib_app_adler32(1, source, 9);
 
     // Assert
     EXPECT_EQ(0xcbf43926UL, crc);   // [確認_正常系] - zlib_app_crc32() の戻り値が 0xcbf43926UL であること。
@@ -140,21 +143,19 @@ TEST_F(zlibTest, gzip_file_roundtrip)
     // Pre-Assert
 
     // Act
-    gzFile writer =
-        zlib_app_gzopen("zlib_roundtrip_test.gz", "wb"); // [手順] - 書き込み用の "wb" を指定して zlib_app_gzopen() を呼び出す。
+    // [手順] - 書き込み用の "wb" を指定して zlib_app_gzopen() を呼び出す。
+    gzFile writer = zlib_app_gzopen("zlib_roundtrip_test.gz", "wb");
     ASSERT_NE(nullptr, writer);
     // [確認_正常系] - 書き込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
-    const int written =
-        zlib_app_gzwrite(writer, source.data(),
-                static_cast<unsigned>(source.size())); // [手順] - バイナリを指定して zlib_app_gzwrite() を呼び出す。
+    // [手順] - バイナリを指定して zlib_app_gzwrite() を呼び出す。
+    const int written = zlib_app_gzwrite(writer, source.data(), static_cast<unsigned>(source.size()));
     const int write_close_ret = zlib_app_gzclose(writer);
-    gzFile reader =
-        zlib_app_gzopen("zlib_roundtrip_test.gz", "rb"); // [手順] - 読み込み用の "rb" を指定して zlib_app_gzopen() を呼び出す。
+    // [手順] - 読み込み用の "rb" を指定して zlib_app_gzopen() を呼び出す。
+    gzFile reader = zlib_app_gzopen("zlib_roundtrip_test.gz", "rb");
     ASSERT_NE(nullptr, reader);
     // [確認_正常系] - 読み込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
-    const int read_size = zlib_app_gzread(
-        reader, restored.data(),
-        static_cast<unsigned>(restored.size())); // [手順] - 読み込み先のバッファーを指定して zlib_app_gzread() を呼び出す。
+    // [手順] - 読み込み先のバッファーを指定して zlib_app_gzread() を呼び出す。
+    const int read_size = zlib_app_gzread(reader, restored.data(), static_cast<unsigned>(restored.size()));
     const int read_close_ret = zlib_app_gzclose(reader);
 
     // Assert
@@ -179,10 +180,10 @@ TEST_F(zlibTest, size_t_api_roundtrip)
     // Pre-Assert
 
     // Act
-    const int compress_ret =
-        zlib_app_compress_z(output, &output_size, source, sizeof(source)); // [手順] - size_t 版の zlib_app_compress_z() を呼び出す。
-    const int restore_ret =
-        zlib_app_uncompress_z(restored, &restored_size, output, output_size); // [手順] - size_t 版の zlib_app_uncompress_z() を呼び出す。
+    // [手順] - size_t 版の zlib_app_compress_z() を呼び出す。
+    const int compress_ret = zlib_app_compress_z(output, &output_size, source, sizeof(source));
+    // [手順] - size_t 版の zlib_app_uncompress_z() を呼び出す。
+    const int restore_ret = zlib_app_uncompress_z(restored, &restored_size, output, output_size);
 
     // Assert
     EXPECT_EQ(Z_OK, compress_ret);            // [確認_正常系] - zlib_app_compress_z() の戻り値が Z_OK であること。
@@ -201,15 +202,15 @@ TEST_F(zlibTest, decompression_buffer_too_small)
     Bytef compressed[128] = {};
     uLongf compressed_size = sizeof(compressed);
     ASSERT_EQ(Z_OK, zlib_app_compress(compressed, &compressed_size, source,
-                             sizeof(source))); // [状態確認] - zlib_app_compress() の戻り値が Z_OK であること。
+                                      sizeof(source))); // [状態確認] - zlib_app_compress() の戻り値が Z_OK であること。
     Bytef restored[1] = {};
     uLongf restored_size = sizeof(restored); // [状態] - 展開先を 1 バイトに制限する。
 
     // Pre-Assert
 
     // Act
-    const int ret = zlib_app_uncompress(restored, &restored_size, compressed,
-                               compressed_size); // [手順] - 狭い展開先を指定して zlib_app_uncompress() を呼び出す。
+    // [手順] - 狭い展開先を指定して zlib_app_uncompress() を呼び出す。
+    const int ret = zlib_app_uncompress(restored, &restored_size, compressed, compressed_size);
 
     // Assert
     EXPECT_EQ(Z_BUF_ERROR, ret); // [確認_異常系] - zlib_app_uncompress() の戻り値が Z_BUF_ERROR であること。
@@ -224,19 +225,23 @@ TEST_F(zlibTest, file_offsets_beyond_32_bits)
     ASSERT_TRUE(seed.is_open());                        // [状態確認] - 入力ファイルを作成できること。
     ASSERT_TRUE(static_cast<bool>(seed.write("x", 1))); // [状態確認] - 非圧縮データを 1 byte 書き込めること。
     seed.close();
-    std::unique_ptr<gzFile_s, decltype(&zlib_app_gzclose)> file(zlib_app_gzopen("zlib_roundtrip_test.gz", "rb"), &zlib_app_gzclose);
-    ASSERT_NE(nullptr, file);                 // [状態確認] - 読み込み用ハンドルを取得できること。
-    ASSERT_EQ(1, zlib_app_gzdirect(file.get()));       // [状態確認] - 非圧縮ファイルの直接読み取りになっていること。
-    const z_off64_t position = 0x100000011LL; // [状態] - 4 GiB を超える位置を用意する。
+    std::unique_ptr<gzFile_s, decltype(&zlib_app_gzclose)> file(zlib_app_gzopen("zlib_roundtrip_test.gz", "rb"),
+                                                                &zlib_app_gzclose);
+    ASSERT_NE(nullptr, file);                    // [状態確認] - 読み込み用ハンドルを取得できること。
+    ASSERT_EQ(1, zlib_app_gzdirect(file.get())); // [状態確認] - 非圧縮ファイルの直接読み取りになっていること。
+    const z_off64_t position = 0x100000011LL;    // [状態] - 4 GiB を超える位置を用意する。
 
     // Pre-Assert
 
     // Act
-    const z_off_t seek = zlib_app_gzseek(file.get(), position, SEEK_SET); // [手順] - 通常 API で 4 GiB を超える位置へ移動する。
-    const z_off_t tell = zlib_app_gztell(file.get());                     // [手順] - 論理位置を取得する。
-    const z_off_t offset = zlib_app_gzoffset(file.get());                 // [手順] - OS のファイル位置を取得する。
-    const z_off64_t back = zlib_app_gzseek64(file.get(), -0x80000000LL, SEEK_CUR); // [手順] - 64-bit API で 2 GiB 戻る。
-    const z_off64_t tell64 = zlib_app_gztell64(file.get());                        // [手順] - 64-bit API で論理位置を取得する。
+    // [手順] - 通常 API で 4 GiB を超える位置へ移動する。
+    const z_off_t seek = zlib_app_gzseek(file.get(), position, SEEK_SET);
+    const z_off_t tell = zlib_app_gztell(file.get());     // [手順] - 論理位置を取得する。
+    const z_off_t offset = zlib_app_gzoffset(file.get()); // [手順] - OS のファイル位置を取得する。
+    // [手順] - 64-bit API で 2 GiB 戻る。
+    const z_off64_t back = zlib_app_gzseek64(file.get(), -0x80000000LL, SEEK_CUR);
+    // [手順] - 64-bit API で論理位置を取得する。
+    const z_off64_t tell64 = zlib_app_gztell64(file.get());
     const z_off64_t offset64 = zlib_app_gzoffset64(file.get()); // [手順] - 64-bit API で OS のファイル位置を取得する。
 
     // Assert

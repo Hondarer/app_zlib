@@ -26,9 +26,11 @@ extern "C"
 
 inline constexpr char kLibZlibName[] = "libzlib_app" TESTFW_SHARED_LIBRARY_EXTENSION;
 
-#define MOCK_ZLIB_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, matchers) \
+#define MOCK_ZLIB_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                      matchers) \
     extern return_type delegate_real_##api_name mock_parameters;
-#define MOCK_ZLIB_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, matchers) \
+#define MOCK_ZLIB_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                       matchers) \
     extern return_type delegate_real_##api_name mock_parameters;
 #include <mock_zlib_api_table.h>
 #undef MOCK_ZLIB_VOID
@@ -37,8 +39,12 @@ inline constexpr char kLibZlibName[] = "libzlib_app" TESTFW_SHARED_LIBRARY_EXTEN
 class Mock_zlib
 {
   public:
-#define MOCK_ZLIB_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, matchers)  MOCK_METHOD(return_type, api_name, mock_parameters);
-#define MOCK_ZLIB_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, matchers) MOCK_METHOD(return_type, api_name, mock_parameters);
+#define MOCK_ZLIB_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                      matchers) \
+    MOCK_METHOD(return_type, api_name, mock_parameters);
+#define MOCK_ZLIB_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
+                       matchers) \
+    MOCK_METHOD(return_type, api_name, mock_parameters);
 #include <mock_zlib_api_table.h>
 #undef MOCK_ZLIB_VOID
 #undef MOCK_ZLIB_RET
