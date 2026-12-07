@@ -23,10 +23,9 @@ TEST(zlibSampleTest, compression_error)
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_zlib, zlib_app_compress2(_, _, _, _, _, _, _, Z_BEST_COMPRESSION))
-        .WillOnce(Return(
-            Z_MEM_ERROR)); // [Pre-Assert確認_異常系] - zlib_app_compress2() が Z_BEST_COMPRESSION を指定して 1 回呼び出されること。
-                           // [Pre-Assert手順] - zlib_app_compress2() からメモリ不足 (Z_MEM_ERROR) を返す。
+    // [Pre-Assert確認_異常系] - zlib_app_compress2() が Z_BEST_COMPRESSION を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - zlib_app_compress2() からメモリ不足 (Z_MEM_ERROR) を返す。
+    EXPECT_CALL(mock_zlib, zlib_app_compress2(_, _, _, _, _, _, _, Z_BEST_COMPRESSION)).WillOnce(Return(Z_MEM_ERROR));
     EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _))
         .Times(
             0); // [Pre-Assert確認_異常系] - zlib_app_uncompress() が呼び出されないこと。(圧縮失敗後は展開しないことの確認)
@@ -46,9 +45,9 @@ TEST(zlibSampleTest, decompression_error)
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _))
-        .WillOnce(Return(Z_DATA_ERROR)); // [Pre-Assert確認_異常系] - zlib_app_uncompress() が 1 回呼び出されること。
+    // [Pre-Assert確認_異常系] - zlib_app_uncompress() が 1 回呼び出されること。
     // [Pre-Assert手順] - zlib_app_uncompress() からデータ不正 (Z_DATA_ERROR) を返す。
+    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _)).WillOnce(Return(Z_DATA_ERROR));
 
     // Act
     // [手順] - zlib_app_uncompress() が失敗する状態で、引数を指定せずに __real_main() を呼び出す。
@@ -65,9 +64,9 @@ TEST(zlibSampleTest, restored_data_mismatch)
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _))
-        .WillOnce(Return(Z_OK)); // [Pre-Assert確認_異常系] - zlib_app_uncompress() が 1 回呼び出されること。
+    // [Pre-Assert確認_異常系] - zlib_app_uncompress() が 1 回呼び出されること。
     // [Pre-Assert手順] - zlib_app_uncompress() から、バッファーを更新せず成功 (Z_OK) を返す。
+    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _)).WillOnce(Return(Z_OK));
 
     // Act
     // [手順] - zlib_app_uncompress() が復元データを書き込まない状態で、引数を指定せずに __real_main() を呼び出す。

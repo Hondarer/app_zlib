@@ -77,8 +77,8 @@ TEST_F(zlibIntegrationTest, memory_roundtrip_including_empty_and_binary)
     // Assert
     for (size_t i = 0; i < inputs.size(); ++i)
     {
-        EXPECT_EQ(inputs[i],
-                  actual_restored[i]); // [確認_正常系 回数=3] - actual_restored[i] が inputs[i] と一致すること。
+        // [確認_正常系 回数=3] - actual_restored[i] が inputs[i] と一致すること。
+        EXPECT_EQ(inputs[i], actual_restored[i]);
     }
 }
 // [サブ手順参照 名前=zlibIntegrationTest.TearDown]
@@ -99,18 +99,16 @@ TEST_F(zlibIntegrationTest, invalid_data_and_short_buffer)
     const int invalid_ret = zlib_app_uncompress(output, &size, invalid, sizeof(invalid));
 
     // Assert
-    EXPECT_EQ(
-        Z_DATA_ERROR,
-        invalid_ret); // [確認_異常系] - 不正データに対する zlib_app_uncompress() の戻り値が Z_DATA_ERROR であること。
+    // [確認_異常系] - 不正データに対する zlib_app_uncompress() の戻り値が Z_DATA_ERROR であること。
+    EXPECT_EQ(Z_DATA_ERROR, invalid_ret);
 
     // Act_2
     // [手順] - 出力領域を 1 バイトに制限して zlib_app_compress() を呼び出す。
     const int short_ret = zlib_app_compress(output, &short_size, invalid, sizeof(invalid));
 
     // Assert_2
-    EXPECT_EQ(
-        Z_BUF_ERROR,
-        short_ret); // [確認_異常系] - 出力領域を 1 バイトに制限した zlib_app_compress() の戻り値が Z_BUF_ERROR であること。
+    // [確認_異常系] - 出力領域を 1 バイトに制限した zlib_app_compress() の戻り値が Z_BUF_ERROR であること。
+    EXPECT_EQ(Z_BUF_ERROR, short_ret);
 }
 // [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
@@ -145,15 +143,13 @@ TEST_F(zlibIntegrationTest, gzip_file_roundtrip)
     // Act
     // [手順] - 書き込み用の "wb" を指定して zlib_app_gzopen() を呼び出す。
     gzFile writer = zlib_app_gzopen("zlib_roundtrip_test.gz", "wb");
-    ASSERT_NE(nullptr, writer);
-    // [確認_正常系] - 書き込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, writer); // [確認_正常系] - 書き込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
     // [手順] - バイナリを指定して zlib_app_gzwrite() を呼び出す。
     const int written = zlib_app_gzwrite(writer, source.data(), static_cast<unsigned>(source.size()));
     const int write_close_ret = zlib_app_gzclose(writer);
     // [手順] - 読み込み用の "rb" を指定して zlib_app_gzopen() を呼び出す。
     gzFile reader = zlib_app_gzopen("zlib_roundtrip_test.gz", "rb");
-    ASSERT_NE(nullptr, reader);
-    // [確認_正常系] - 読み込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, reader); // [確認_正常系] - 読み込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
     // [手順] - 読み込み先のバッファーを指定して zlib_app_gzread() を呼び出す。
     const int read_size = zlib_app_gzread(reader, restored.data(), static_cast<unsigned>(restored.size()));
     const int read_close_ret = zlib_app_gzclose(reader);
@@ -189,8 +185,8 @@ TEST_F(zlibIntegrationTest, size_t_api_roundtrip)
     EXPECT_EQ(Z_OK, compress_ret);            // [確認_正常系] - zlib_app_compress_z() の戻り値が Z_OK であること。
     EXPECT_EQ(Z_OK, restore_ret);             // [確認_正常系] - zlib_app_uncompress_z() の戻り値が Z_OK であること。
     EXPECT_EQ(sizeof(source), restored_size); // [確認_正常系] - restored_size が sizeof(source) と一致すること。
-    EXPECT_THAT(restored,
-                ElementsAreArray(source)); // [確認_正常系] - restored の各要素が source の各要素と順に一致すること。
+    // [確認_正常系] - restored の各要素が source の各要素と順に一致すること。
+    EXPECT_THAT(restored, ElementsAreArray(source));
 }
 // [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
@@ -201,8 +197,8 @@ TEST_F(zlibIntegrationTest, decompression_buffer_too_small)
     const Bytef source[] = "restored data exceeds one byte"; // [状態] - 展開先より大きいデータを用意する。
     Bytef compressed[128] = {};
     uLongf compressed_size = sizeof(compressed);
-    ASSERT_EQ(Z_OK, zlib_app_compress(compressed, &compressed_size, source,
-                                      sizeof(source))); // [状態確認] - zlib_app_compress() の戻り値が Z_OK であること。
+    // [状態確認] - zlib_app_compress() の戻り値が Z_OK であること。
+    ASSERT_EQ(Z_OK, zlib_app_compress(compressed, &compressed_size, source, sizeof(source)));
     Bytef restored[1] = {};
     uLongf restored_size = sizeof(restored); // [状態] - 展開先を 1 バイトに制限する。
 
