@@ -7,10 +7,10 @@
 #include <memory>
 #include <vector>
 
-class zlibTest : public Test
+class zlibIntegrationTest : public Test
 {
   protected:
-    // [サブ手順 名前=zlibTest.TearDown]
+    // [サブ手順 名前=zlibIntegrationTest.TearDown]
     void TearDown() override
     {
         std::remove("zlib_roundtrip_test.gz");
@@ -19,7 +19,7 @@ class zlibTest : public Test
 };
 
 // 通常 API と 64-bit API が 32 bit を超える長さで同じ CRC-32 を返すことの確認
-TEST_F(zlibTest, combine_preserves_64_bit_length)
+TEST_F(zlibIntegrationTest, combine_preserves_64_bit_length)
 {
     // Arrange
     const z_off64_t length = 0x100000001LL; // [状態] - 32 bit を超える結合対象の長さを用意する。
@@ -35,10 +35,10 @@ TEST_F(zlibTest, combine_preserves_64_bit_length)
     // Assert
     EXPECT_EQ(expected, actual); // [確認_正常系] - 通常 API が長さを切り詰めず 64-bit API と同じ結果を返すこと。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // 空データ・バイナリ・反復データを含むメモリ上の圧縮・展開ラウンド トリップが成功することの確認
-TEST_F(zlibTest, memory_roundtrip_including_empty_and_binary)
+TEST_F(zlibIntegrationTest, memory_roundtrip_including_empty_and_binary)
 {
     // Arrange
     const std::vector<std::vector<Bytef>> inputs = {
@@ -81,10 +81,10 @@ TEST_F(zlibTest, memory_roundtrip_including_empty_and_binary)
                   actual_restored[i]); // [確認_正常系 回数=3] - actual_restored[i] が inputs[i] と一致すること。
     }
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // 不正な圧縮形式および出力領域不足が正しく検出されることの確認
-TEST_F(zlibTest, invalid_data_and_short_buffer)
+TEST_F(zlibIntegrationTest, invalid_data_and_short_buffer)
 {
     // Arrange
     const Bytef invalid[] = {0xff, 0xff, 0xff}; // [状態] - zlib 形式ではないデータを用意する。
@@ -112,10 +112,10 @@ TEST_F(zlibTest, invalid_data_and_short_buffer)
         Z_BUF_ERROR,
         short_ret); // [確認_異常系] - 出力領域を 1 バイトに制限した zlib_app_compress() の戻り値が Z_BUF_ERROR であること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // 既知の入力に対して CRC-32 および Adler-32 チェックサムが正しく計算されることの確認
-TEST_F(zlibTest, checksum_known_vector)
+TEST_F(zlibIntegrationTest, checksum_known_vector)
 {
     // Arrange
     const Bytef source[] = "123456789"; // [状態] - チェックサムの既知の入力を用意する。
@@ -131,10 +131,10 @@ TEST_F(zlibTest, checksum_known_vector)
     EXPECT_EQ(0xcbf43926UL, crc);   // [確認_正常系] - zlib_app_crc32() の戻り値が 0xcbf43926UL であること。
     EXPECT_EQ(0x091e01deUL, adler); // [確認_正常系] - zlib_app_adler32() の戻り値が 0x091e01deUL であること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // gzip ファイルの圧縮書き込みおよび展開読み込みのラウンド トリップが成功することの確認
-TEST_F(zlibTest, gzip_file_roundtrip)
+TEST_F(zlibIntegrationTest, gzip_file_roundtrip)
 {
     // Arrange
     const std::array<Bytef, 6> source = {0, 255, 1, 2, 0, 128}; // [状態] - NUL を含むデータを用意する。
@@ -165,10 +165,10 @@ TEST_F(zlibTest, gzip_file_roundtrip)
     EXPECT_EQ(Z_OK, read_close_ret);  // [確認_正常系] - 読み込み後の zlib_app_gzclose() の戻り値が Z_OK であること。
     EXPECT_EQ(source, restored);      // [確認_正常系] - restored が source と一致すること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // size_t 版 API による圧縮・展開のラウンド トリップが成功することの確認
-TEST_F(zlibTest, size_t_api_roundtrip)
+TEST_F(zlibIntegrationTest, size_t_api_roundtrip)
 {
     // Arrange
     const Bytef source[] = "zlib 1.3.2"; // [状態] - size_t 版 API の入力を用意する。
@@ -192,10 +192,10 @@ TEST_F(zlibTest, size_t_api_roundtrip)
     EXPECT_THAT(restored,
                 ElementsAreArray(source)); // [確認_正常系] - restored の各要素が source の各要素と順に一致すること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // 展開先バッファー不足時に Z_BUF_ERROR が返されることの確認
-TEST_F(zlibTest, decompression_buffer_too_small)
+TEST_F(zlibIntegrationTest, decompression_buffer_too_small)
 {
     // Arrange
     const Bytef source[] = "restored data exceeds one byte"; // [状態] - 展開先より大きいデータを用意する。
@@ -215,10 +215,10 @@ TEST_F(zlibTest, decompression_buffer_too_small)
     // Assert
     EXPECT_EQ(Z_BUF_ERROR, ret); // [確認_異常系] - zlib_app_uncompress() の戻り値が Z_BUF_ERROR であること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]
 
 // 非圧縮ファイルの EOF より先へ移動し、実 OS の 64 bit ファイル位置を確認する。
-TEST_F(zlibTest, file_offsets_beyond_32_bits)
+TEST_F(zlibIntegrationTest, file_offsets_beyond_32_bits)
 {
     // Arrange
     std::ofstream seed("zlib_roundtrip_test.gz", std::ios::binary);
@@ -252,4 +252,4 @@ TEST_F(zlibTest, file_offsets_beyond_32_bits)
     EXPECT_EQ(0x80000011LL, tell64);   // [確認_正常系] - 64-bit API の論理位置が一致すること。
     EXPECT_EQ(0x80000011LL, offset64); // [確認_正常系] - 64-bit API の OS ファイル位置が一致すること。
 }
-// [サブ手順参照 名前=zlibTest.TearDown]
+// [サブ手順参照 名前=zlibIntegrationTest.TearDown]

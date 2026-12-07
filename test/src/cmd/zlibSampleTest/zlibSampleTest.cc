@@ -2,7 +2,7 @@
 #include <mock_zlib.h>
 
 // 圧縮・展開のラウンド トリップが正常に成功することの確認
-TEST(sampleTest, successful_roundtrip)
+TEST(zlibSampleTest, successful_roundtrip)
 {
     // Arrange
 
@@ -17,7 +17,7 @@ TEST(sampleTest, successful_roundtrip)
 }
 
 // 圧縮エラー発生時にサンプルがエラー終了することの確認
-TEST(sampleTest, compression_error)
+TEST(zlibSampleTest, compression_error)
 {
     // Arrange
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。
@@ -40,7 +40,7 @@ TEST(sampleTest, compression_error)
 }
 
 // 展開エラー発生時にサンプルがエラー終了することの確認
-TEST(sampleTest, decompression_error)
+TEST(zlibSampleTest, decompression_error)
 {
     // Arrange
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。
@@ -59,7 +59,7 @@ TEST(sampleTest, decompression_error)
 }
 
 // 復元データが不一致の場合にエラー終了することの確認
-TEST(sampleTest, restored_data_mismatch)
+TEST(zlibSampleTest, restored_data_mismatch)
 {
     // Arrange
     NiceMock<Mock_zlib> mock_zlib; // [状態] - 既定動作の Mock_zlib を生成する。

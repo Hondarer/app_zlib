@@ -111,8 +111,8 @@ Windows 専用の `zlib_app_gzopen_w` は Windows の API 表と網羅テスト�
 
 ## テスト
 
-- `zlibTest`: メモリの往復、空・バイナリ、不正入力、バッファー不足、チェックサム、gzip ファイル、size_t 版 API
-- `sampleTest`: サンプルの成功、圧縮・展開エラー、復元内容不一致
+- `zlibIntegrationTest`: メモリの往復、空・バイナリ、不正入力、バッファー不足、チェックサム、gzip ファイル、size_t 版 API
+- `zlibSampleTest`: サンプルの成功、圧縮・展開エラー、復元内容不一致
 - `mockZlibTest`: 実委譲、既定動作、エラー差し替え、初期化マクロ、可変長引数
 - `exportTest`: API 表、IDENT manifest、実ライブラリの全エクスポートの一致、関数シグネチャの一致
 
