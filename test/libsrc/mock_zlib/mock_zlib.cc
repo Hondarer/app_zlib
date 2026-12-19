@@ -80,8 +80,8 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
     extern "C" return_type mock_##api_name mock_parameters \
     { \
         return_type return_value; \
-        if (mock_zlib_instance != nullptr) \
-            return_value = mock_zlib_instance->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(mock_zlib_instance); mock_call) \
+            return_value = mock_call->api_name mock_arguments; \
         else \
             return_value = delegate_real_##api_name mock_arguments; \
         trace_result(#api_name, caller_file, caller_line, caller_function, return_value); \
@@ -108,8 +108,8 @@ void trace_void(const char *func, const char *caller_file, const int caller_line
     } \
     extern "C" return_type mock_##api_name mock_parameters \
     { \
-        if (mock_zlib_instance != nullptr) \
-            mock_zlib_instance->api_name mock_arguments; \
+        if (auto mock_call = TESTFW_MOCK_ACQUIRE(mock_zlib_instance); mock_call) \
+            mock_call->api_name mock_arguments; \
         else \
             delegate_real_##api_name mock_arguments; \
         trace_void(#api_name, caller_file, caller_line, caller_function); \
