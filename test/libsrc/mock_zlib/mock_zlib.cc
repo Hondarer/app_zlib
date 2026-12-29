@@ -126,10 +126,10 @@ Mock_zlib::Mock_zlib()
 {
 #define MOCK_ZLIB_RET(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
                       matchers) \
-    ON_CALL(*this, api_name matchers).WillByDefault(Invoke(delegate_real_##api_name));
+    ON_CALL(*this, api_name matchers).WillByDefault(delegate_real_##api_name);
 #define MOCK_ZLIB_VOID(return_type, original_name, api_name, parameters, arguments, mock_parameters, mock_arguments, \
                        matchers) \
-    ON_CALL(*this, api_name matchers).WillByDefault(Invoke(delegate_real_##api_name));
+    ON_CALL(*this, api_name matchers).WillByDefault(delegate_real_##api_name);
 #include <mock_zlib_api_table.h>
 #undef MOCK_ZLIB_VOID
 #undef MOCK_ZLIB_RET
