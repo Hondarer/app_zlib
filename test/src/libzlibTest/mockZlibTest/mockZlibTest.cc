@@ -36,13 +36,14 @@ TEST_F(mockZlibTest, delegates_without_mock)
     // Pre-Assert
 
     // Act
-    const uLong crc = zlib_app_crc32(
-        0, source, 9); // [手順] - zlib の処理へ委譲されるように、0、source、9 を指定して zlib_app_crc32() を呼び出す。
+    // [手順] - zlib の処理へ委譲されるように、0、source、9 を指定して zlib_app_crc32() を呼び出す。
+    const uLong crc = zlib_app_crc32(0, source, 9);
     const char *actual_ret_version = zlib_app_zlibVersion(); // [手順] - zlib_app_zlibVersion() を呼び出す。
 
     // Assert
     // [確認_正常系] - zlib_app_crc32() の戻り値が 0xcbf43926UL であること。(入力 "123456789" の CRC-32 であることの確認)
     EXPECT_EQ(0xcbf43926UL, crc);
+
     // [確認_正常系] - zlib_app_zlibVersion() の戻り値が ZLIB_VERSION であること。
     EXPECT_STREQ(ZLIB_VERSION, actual_ret_version);
 }
@@ -59,11 +60,13 @@ TEST_F(mockZlibTest, injects_c_callsite_and_marks_function_pointer_as_unknown)
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq(namespace_test_caller_file()), namespace_test_caller_line(),
                                             StrEq("namespace_test_direct_call"), nullptr, Z_NO_FLUSH))
         .WillOnce(Return(Z_OK));
+
     // [Pre-Assert確認_正常系] - C++ 呼び出し元のファイル名、行番号、関数名 "namespace_test_cpp_direct_call"、nullptr、Z_NO_FLUSH を指定して zlib_app_deflate() が 1 回呼び出されること。
     // [Pre-Assert手順] - zlib_app_deflate() から Z_OK を返す。
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq(namespace_test_cpp_caller_file()), namespace_test_cpp_caller_line(),
                                             StrEq("namespace_test_cpp_direct_call"), nullptr, Z_NO_FLUSH))
         .WillOnce(Return(Z_OK));
+
     // [Pre-Assert確認_正常系] - "<unknown>"、0、"<unknown>"、nullptr、Z_NO_FLUSH を指定して zlib_app_deflate() が 1 回呼び出されること。(関数ポインター経由で呼び出し元の情報が取得できないことの確認)
     // [Pre-Assert手順] - zlib_app_deflate() から Z_STREAM_ERROR を返す。
     EXPECT_CALL(mock_zlib, zlib_app_deflate(StrEq("<unknown>"), 0, StrEq("<unknown>"), nullptr, Z_NO_FLUSH))
@@ -91,9 +94,8 @@ TEST_F(mockZlibTest, delegates_unspecified_calls)
     // Pre-Assert
 
     // Act
-    const uLong crc = zlib_app_crc32(
-        0, source,
-        9); // [手順] - 既定動作の Mock_zlib を介して zlib の処理へ委譲されるように、0、source、9 を指定して zlib_app_crc32() を呼び出す。
+    // [手順] - 既定動作の Mock_zlib を介して zlib の処理へ委譲されるように、0、source、9 を指定して zlib_app_crc32() を呼び出す。
+    const uLong crc = zlib_app_crc32(0, source, 9);
 
     // Assert
     // [確認_正常系] - zlib_app_crc32() の戻り値が 0xcbf43926UL であること。(入力 "123456789" の CRC-32 であることの確認)
@@ -116,9 +118,8 @@ TEST_F(mockZlibTest, overrides_error_and_init_macro)
         .WillOnce(Return(Z_MEM_ERROR));
 
     // Act
-    const int ret = zlib_app_deflateInit(
-        &stream,
-        Z_DEFAULT_COMPRESSION); // [手順] - Z_DEFAULT_COMPRESSION を指定して zlib_app_deflateInit() を呼び出す。
+    // [手順] - Z_DEFAULT_COMPRESSION を指定して zlib_app_deflateInit() を呼び出す。
+    const int ret = zlib_app_deflateInit(&stream, Z_DEFAULT_COMPRESSION);
 
     // Assert
     EXPECT_EQ(Z_MEM_ERROR, ret); // [確認_異常系] - zlib_app_deflateInit() の戻り値が Z_MEM_ERROR であること。
@@ -140,12 +141,13 @@ TEST_F(mockZlibTest, printf_passes_variadic_arguments)
                   { return std::vsnprintf(output, sizeof(output), format, args); });
 
     // Act
-    const int ret = zlib_app_gzprintf(nullptr, "%s:%d", "value",
-                                      42); // [手順] - 異なる型の可変長引数を指定して zlib_app_gzprintf() を呼び出す。
+    // [手順] - 異なる型の可変長引数を指定して zlib_app_gzprintf() を呼び出す。
+    const int ret = zlib_app_gzprintf(nullptr, "%s:%d", "value", 42);
 
     // Assert
     // [確認_正常系] - zlib_app_gzprintf() の戻り値が 8 であること。("value:42" の文字数であることの確認)
     EXPECT_EQ(8, ret);
+
     // [確認_正常系] - output が "value:42" であること。(渡した書式と引数の結果であることの確認)
     EXPECT_STREQ("value:42", output);
 }
@@ -160,15 +162,16 @@ TEST_F(mockZlibTest, printf_delegates_to_real_file)
     // Pre-Assert
 
     // Act
-    gzFile writer = zlib_app_gzopen("zlib_printf_test.gz",
-                                    "wb"); // [手順] - 書き込み用の "wb" を指定して zlib_app_gzopen() を呼び出す。
+    // [手順] - 書き込み用の "wb" を指定して zlib_app_gzopen() を呼び出す。
+    gzFile writer = zlib_app_gzopen("zlib_printf_test.gz", "wb");
     ASSERT_NE(nullptr, writer); // [状態確認] - 書き込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
-    const int ret = zlib_app_gzprintf(
-        writer, "%s:%d", "value",
-        42); // [手順] - zlib の処理へ委譲されるように、可変長引数を指定して zlib_app_gzprintf() を呼び出す。
+
+    // [手順] - zlib の処理へ委譲されるように、可変長引数を指定して zlib_app_gzprintf() を呼び出す。
+    const int ret = zlib_app_gzprintf(writer, "%s:%d", "value", 42);
     const int close_ret = zlib_app_gzclose(writer);
-    gzFile reader = zlib_app_gzopen("zlib_printf_test.gz",
-                                    "rb"); // [手順] - 読み込み用の "rb" を指定して zlib_app_gzopen() を呼び出す。
+
+    // [手順] - 読み込み用の "rb" を指定して zlib_app_gzopen() を呼び出す。
+    gzFile reader = zlib_app_gzopen("zlib_printf_test.gz", "rb");
     ASSERT_NE(nullptr, reader); // [状態確認] - 読み込み用の zlib_app_gzopen() の戻り値が nullptr 以外であること。
     const int size = zlib_app_gzread(reader, output, sizeof(output));
     const int read_close_ret = zlib_app_gzclose(reader);
@@ -178,8 +181,10 @@ TEST_F(mockZlibTest, printf_delegates_to_real_file)
     EXPECT_EQ(8, ret);
     EXPECT_EQ(Z_OK, close_ret);      // [確認_正常系] - 書き込み後の zlib_app_gzclose() の戻り値が Z_OK であること。
     EXPECT_EQ(Z_OK, read_close_ret); // [確認_正常系] - 読み込み後の zlib_app_gzclose() の戻り値が Z_OK であること。
+
     // [確認_正常系] - zlib_app_gzread() の戻り値が 8 であること。("value:42" の文字数であることの確認)
     EXPECT_EQ(8, size);
+
     // [確認_正常系] - output が "value:42" であること。(実ファイルに書式化結果が残ったことの確認)
     EXPECT_STREQ("value:42", output);
 }
@@ -202,12 +207,13 @@ TEST_F(mockZlibTest, file_offsets_beyond_32_bits)
     // Pre-Assert
 
     // Act
-    const z_off_t seek =
-        zlib_app_gzseek(file.get(), position, SEEK_SET);  // [手順] - 通常 API で 4 GiB を超える位置へ移動する。
+    // [手順] - 通常 API で 4 GiB を超える位置へ移動する。
+    const z_off_t seek = zlib_app_gzseek(file.get(), position, SEEK_SET);
     const z_off_t tell = zlib_app_gztell(file.get());     // [手順] - 論理位置を取得する。
     const z_off_t offset = zlib_app_gzoffset(file.get()); // [手順] - OS のファイル位置を取得する。
-    const z_off64_t back =
-        zlib_app_gzseek64(file.get(), -0x80000000LL, SEEK_CUR); // [手順] - 64-bit API で 2 GiB 戻る。
+
+    // [手順] - 64-bit API で 2 GiB 戻る。
+    const z_off64_t back = zlib_app_gzseek64(file.get(), -0x80000000LL, SEEK_CUR);
     const z_off64_t tell64 = zlib_app_gztell64(file.get());     // [手順] - 64-bit API で論理位置を取得する。
     const z_off64_t offset64 = zlib_app_gzoffset64(file.get()); // [手順] - 64-bit API で OS のファイル位置を取得する。
 
@@ -232,18 +238,23 @@ TEST_F(mockZlibTest, overrides_64_bit_file_offsets)
     // [Pre-Assert確認_正常系] - zlib_app_gzseek() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gzseek(_, _, _, nullptr, position, SEEK_SET)).WillOnce(Return(position));
+
     // [Pre-Assert確認_正常系] - zlib_app_gztell() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gztell(_, _, _, nullptr)).WillOnce(Return(position));
+
     // [Pre-Assert確認_正常系] - zlib_app_gzoffset() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gzoffset(_, _, _, nullptr)).WillOnce(Return(position));
+
     // [Pre-Assert確認_正常系] - zlib_app_gzseek64() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gzseek64(_, _, _, nullptr, -position, SEEK_CUR)).WillOnce(Return(position));
+
     // [Pre-Assert確認_正常系] - zlib_app_gztell64() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gztell64(_, _, _, nullptr)).WillOnce(Return(position));
+
     // [Pre-Assert確認_正常系] - zlib_app_gzoffset64() が指定した引数で 1 回呼ばれること。
     // [Pre-Assert手順] - 4 GiB を超える値を返す。
     EXPECT_CALL(mock, zlib_app_gzoffset64(_, _, _, nullptr)).WillOnce(Return(position));
@@ -252,8 +263,9 @@ TEST_F(mockZlibTest, overrides_64_bit_file_offsets)
     const auto result_gzseek = zlib_app_gzseek(nullptr, position, SEEK_SET); // [手順] - zlib_app_gzseek() を呼び出す。
     const auto result_gztell = zlib_app_gztell(nullptr);                     // [手順] - zlib_app_gztell() を呼び出す。
     const auto result_gzoffset = zlib_app_gzoffset(nullptr); // [手順] - zlib_app_gzoffset() を呼び出す。
-    const auto result_gzseek64 =
-        zlib_app_gzseek64(nullptr, -position, SEEK_CUR);         // [手順] - zlib_app_gzseek64() を呼び出す。
+
+    // [手順] - zlib_app_gzseek64() を呼び出す。
+    const auto result_gzseek64 = zlib_app_gzseek64(nullptr, -position, SEEK_CUR);
     const auto result_gztell64 = zlib_app_gztell64(nullptr);     // [手順] - zlib_app_gztell64() を呼び出す。
     const auto result_gzoffset64 = zlib_app_gzoffset64(nullptr); // [手順] - zlib_app_gzoffset64() を呼び出す。
 

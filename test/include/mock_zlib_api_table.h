@@ -109,4 +109,5 @@ MOCK_ZLIB_RET(int, deflateResetKeep, zlib_app_deflateResetKeep, (z_streamp arg0)
 MOCK_ZLIB_RET(gzFile, gzopen_w, zlib_app_gzopen_w, (const wchar_t *path, const char *mode), (path, mode), (const char *caller_file, int caller_line, const char *caller_function, const wchar_t *path, const char *mode), (caller_file, caller_line, caller_function, path, mode), (_, _, _, _, _))
 #endif
 MOCK_ZLIB_RET(int, gzvprintf, zlib_app_gzvprintf, (gzFile file, const char *format, va_list va), (file, format, va), (const char *caller_file, int caller_line, const char *caller_function, gzFile file, const char *format, va_list va), (caller_file, caller_line, caller_function, file, format, va), (_, _, _, _, _, _))
+
 /* clang-format on */

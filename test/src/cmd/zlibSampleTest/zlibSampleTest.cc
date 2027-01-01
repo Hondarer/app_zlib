@@ -26,9 +26,9 @@ TEST(zlibSampleTest, compression_error)
     // [Pre-Assert確認_異常系] - zlib_app_compress2() が Z_BEST_COMPRESSION を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - zlib_app_compress2() からメモリ不足 (Z_MEM_ERROR) を返す。
     EXPECT_CALL(mock_zlib, zlib_app_compress2(_, _, _, _, _, _, _, Z_BEST_COMPRESSION)).WillOnce(Return(Z_MEM_ERROR));
-    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _))
-        .Times(
-            0); // [Pre-Assert確認_異常系] - zlib_app_uncompress() が呼び出されないこと。(圧縮失敗後は展開しないことの確認)
+
+    // [Pre-Assert確認_異常系] - zlib_app_uncompress() が呼び出されないこと。(圧縮失敗後は展開しないことの確認)
+    EXPECT_CALL(mock_zlib, zlib_app_uncompress(_, _, _, _, _, _, _)).Times(0);
 
     // Act
     // [手順] - zlib_app_compress2() が失敗する状態で、引数を指定せずに __real_main() を呼び出す。
